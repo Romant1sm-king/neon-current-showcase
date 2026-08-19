@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NEON CURRENT · 品牌动态海报案例</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+    <style>
+      :root { --ink:#0a0b11; --panel:#12141e; --line:rgba(255,255,255,.12); --muted:#898e9e; --accent:#d8ff4e; }
+      * { box-sizing:border-box; }
+      body { margin:0; min-height:100vh; background:radial-gradient(circle at 12% 8%,#25223d 0,transparent 34%),#090a10; color:#f2f2f0; font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif; }
+      .shell { width:min(1320px,100%); margin:auto; padding:26px; }
+      .topbar { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:18px; font:600 11px/1 monospace; letter-spacing:.15em; color:#aeb2c0; }
+      .badge { padding:8px 10px; border:1px solid var(--line); border-radius:999px; color:var(--accent); background:rgba(216,255,78,.06); }
+      .grid { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(310px,.55fr); gap:18px; align-items:start; }
+      .stage { position:relative; overflow:hidden; min-height:680px; border:1px solid var(--line); background:#020307; box-shadow:0 30px 100px rgba(0,0,0,.35); }
+      #canvas-container, #canvas-container canvas { width:100% !important; height:auto !important; display:block; }
+      .poster-head { position:absolute; inset:0 0 auto 0; z-index:2; display:flex; justify-content:space-between; padding:25px; pointer-events:none; font:600 10px/1.1 monospace; letter-spacing:.16em; }
+      .poster-head b { color:var(--accent); font-size:12px; }
+      .poster-main { position:absolute; z-index:2; left:25px; bottom:25px; width:min(90%,560px); pointer-events:none; }
+      .poster-main h1 { margin:0; font-size:clamp(42px,7vw,92px); letter-spacing:-.075em; line-height:.8; font-weight:800; text-transform:uppercase; }
+      .poster-main h1 span { display:block; color:var(--accent); }
+      .poster-main p { margin:17px 0 0; max-width:400px; color:#e5e7ea; font-size:13px; line-height:1.55; letter-spacing:.04em; }
+      .footerline { display:flex; justify-content:space-between; gap:10px; margin-top:20px; padding-top:13px; border-top:1px solid rgba(255,255,255,.35); font:600 10px/1.4 monospace; letter-spacing:.08em; }
+      .side { border:1px solid var(--line); background:linear-gradient(145deg,rgba(28,31,45,.9),rgba(12,13,20,.9)); padding:20px; }
+      .side h2 { margin:0 0 7px; font-size:21px; letter-spacing:-.04em; }
+      .side > p { margin:0 0 22px; color:var(--muted); font-size:12px; line-height:1.6; }
+      .case { padding:13px 0; border-top:1px solid var(--line); font-size:12px; line-height:1.6; color:#b9bdc8; }
+      .case strong { display:block; margin-bottom:3px; color:white; font-size:10px; letter-spacing:.12em; }
+      .section-title { margin:22px 0 10px; color:#aaaebe; font:600 10px monospace; letter-spacing:.14em; }
+      .field { margin:10px 0; }
+      .field label { display:flex; justify-content:space-between; margin-bottom:6px; color:#b7bbc7; font:600 10px monospace; letter-spacing:.07em; }
+      input, select, textarea { width:100%; border:1px solid #303445; border-radius:2px; background:#0a0b11; color:#f0f0ec; padding:10px; outline:none; font:13px Arial,"PingFang SC",sans-serif; }
+      textarea { min-height:60px; resize:vertical; }
+      input:focus,select:focus,textarea:focus { border-color:var(--accent); }
+      .themes { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; }
+      .theme { padding:9px 5px; border:1px solid #303445; background:#0a0b11; color:#b8bdc8; cursor:pointer; font:600 10px monospace; }
+      .theme.active { border-color:var(--accent); color:var(--accent); }
+      .range-row { display:grid; grid-template-columns:1fr 40px; align-items:center; gap:10px; }
+      input[type=range] { padding:0; accent-color:var(--accent); }
+      output { font:11px monospace; color:var(--accent); text-align:right; }
+      .hint { margin-top:17px; padding:11px; border-left:2px solid var(--accent); background:rgba(216,255,78,.05); color:#aeb4bf; font-size:11px; line-height:1.6; }
+      @media (max-width:850px) { .shell{padding:14px}.grid{grid-template-columns:1fr}.stage{min-height:0}.side{padding:16px}.poster-head,.poster-main{left:17px}.poster-head{right:17px;padding:17px}.poster-main{bottom:17px}.topbar{font-size:9px} }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <div class="topbar"><span>流字海报 / BRAND MOTION POSTER</span><span class="badge">可定制案例 · 01</span></div>
+      <div class="grid">
+        <section class="stage">
+          <div id="canvas-container"></div>
+          <div class="poster-main">
+            <h1 id="poster-title">NEON<span>CURRENT</span></h1>
+            <p id="poster-subtitle">城市在低频里醒来。进入一场由光、节奏与未知信号共同驱动的夜间实验。</p>
+            <div class="footerline"><span id="poster-place">MIXC HALL / 20:00</span><span>SCAN TO ENTER ↗</span></div>
+          </div>
+        </section>
+        <aside class="side">
+          <h2>案例：电子音乐节</h2>
+          <p>把“随机字符雨”转成品牌可识别、可传播的动态主视觉。</p>
+          <div class="case"><strong>客户场景</strong>NEON CURRENT 城市电子音乐节；用于预热海报、活动落地页与现场 LED 大屏。</div>
+          <div class="case"><strong>交付内容</strong>品牌词流动、主题调色、可分享网页、全屏播放版本。</div>
+          <div class="section-title">现场改成你的客户版本</div>
+          <div class="field"><label>品牌名称</label><input id="brandInput" value="NEON CURRENT" maxlength="24" /></div>
+          <div class="field"><label>主标题（用 / 换行）</label><input id="titleInput" value="NEON/CURRENT" maxlength="28" /></div>
+          <div class="field"><label>品牌关键词（用空格或逗号分隔）</label><textarea id="wordsInput">RHYTHM 低频 SIGNAL 夜行者 ELECTRIC 声场 AFTERGLOW 光谱 未来 城市</textarea></div>
+          <div class="field"><label>主题预设</label><div class="themes"><button class="theme active" data-theme="acid">酸性霓虹</button><button class="theme" data-theme="violet">紫雾声场</button><button class="theme" data-theme="gold">黑金夜宴</button></div></div>
+          <div class="section-title">流动参数</div>
+          <div class="field"><label>每帧生成数</label><div class="range-row"><input id="spawnRate" type="range" min="1" max="12" value="6" /><output id="spawnRateVal">6</output></div></div>
+          <div class="field"><label>最大粒子数</label><div class="range-row"><input id="maxParticles" type="range" min="200" max="2600" step="50" value="700" /><output id="maxParticlesVal">700</output></div></div>
+          <div class="field"><label>字体大小</label><div class="range-row"><input id="fontSize" type="range" min="8" max="24" value="16" /><output id="fontSizeVal">16</output></div></div>
+          <div class="field"><label>目标帧率</label><div class="range-row"><input id="targetFps" type="range" min="30" max="60" step="5" value="60" /><output id="targetFpsVal">60 Hz</output></div></div>
+          <div class="field"><label>噪声阈值</label><div class="range-row"><input id="noiseThresh" type="range" min="0.1" max="0.9" step="0.01" value="0.40" /><output id="noiseThreshVal">0.40</output></div></div>
+          <div class="field"><label>重力加速度</label><div class="range-row"><input id="gravAccel" type="range" min="0.05" max="2" step="0.05" value="0.50" /><output id="gravAccelVal">0.50</output></div></div>
+          <div class="field"><label>缓慢下落</label><div class="range-row"><input id="slowDesc" type="range" min="0.1" max="3" step="0.05" value="0.70" /><output id="slowDescVal">0.70</output></div></div>
+          <div class="field"><label>淡出透明度</label><div class="range-row"><input id="fadeAlpha" type="range" min="2" max="40" value="14" /><output id="fadeAlphaVal">14</output></div></div>
+          <div class="field"><label>缩小速率</label><div class="range-row"><input id="shrinkRate" type="range" min="0.990" max="1" step="0.001" value="0.997" /><output id="shrinkRateVal">0.997</output></div></div>
+          <div class="field"><label>字符集</label><select id="glyphSet"><option value="brand">品牌关键词</option><option value="ascii">可打印 ASCII</option><option value="symbols">符号 ░▒▓█</option><option value="katakana">片假名</option><option value="digits">二进制 0–1</option><option value="braille">盲文</option></select></div>
+          <div class="field"><label>颜色</label><input id="glyphColor" type="color" value="#d8ff4e" /></div>
+          <div class="field"><label>模糊</label><div class="range-row"><input id="useBlur" type="range" min="0" max="1" step="1" value="1" /><output id="useBlurVal">开启</output></div></div>
+          <div class="hint">这就是成交演示的关键：客户不用想象，改名字、颜色和关键词后，就能立刻看到“自己的活动视觉”。</div>
+        </aside>
+      </div>
+    </main>
+    <script>
+      const themes = {
+        acid: { accent:'#d8ff4e', rgb:[216,255,78], glow:[116,255,55], background:[2,3,7] },
+        violet: { accent:'#c49cff', rgb:[196,156,255], glow:[104,62,255], background:[5,2,13] },
+        gold: { accent:'#f6bc55', rgb:[246,188,85], glow:[255,103,24], background:[8,5,1] }
+      };
+      const GLYPH_SETS = {
+        ascii: Array.from({length:94},(_,i)=>String.fromCharCode(33+i)),
+        symbols: '░▒▓█▄▀■□●○◆◇★☆▲▼◀▶'.split(''),
+        katakana: Array.from({length:96},(_,i)=>String.fromCharCode(0x30a0+i)),
+        digits: '01'.split(''),
+        braille: Array.from({length:64},(_,i)=>String.fromCharCode(0x2800+i))
+      };
+      let theme = themes.acid;
+      let canvasElement;
+      const $ = id => document.getElementById(id);
+      const words = () => $('wordsInput').value.split(/[\s,，]+/).filter(Boolean).concat(['+','/','*','∿','01']);
+      function syncCopy() {
+        const brand = $('brandInput').value.trim() || 'YOUR BRAND';
+        const title = ($('titleInput').value || brand).split('/');
+        $('poster-title').innerHTML = `${title[0] || brand}<span>${title.slice(1).join(' ')}</span>`;
+      }
+      ['brandInput','titleInput'].forEach(id => $(id).addEventListener('input',syncCopy));
+      const rangeFormats = {
+        targetFps:v=>`${v} Hz`, noiseThresh:v=>Number(v).toFixed(2), gravAccel:v=>Number(v).toFixed(2),
+        slowDesc:v=>Number(v).toFixed(2), shrinkRate:v=>Number(v).toFixed(3)
+      };
+      ['spawnRate','maxParticles','fontSize','targetFps','noiseThresh','gravAccel','slowDesc','fadeAlpha','shrinkRate'].forEach(id => {
+        const update=()=>$(id+'Val').textContent=(rangeFormats[id]||((v)=>v))($(id).value);
+        $(id).addEventListener('input',update); update();
+      });
+      function updateBlur(){
+        const on=$('useBlur').value==='1'; $('useBlurVal').textContent=on?'开启':'关闭';
+        if(canvasElement) canvasElement.style.filter=on?'blur(0.3px)':'none';
+      }
+      $('useBlur').addEventListener('input',updateBlur); updateBlur();
+      document.querySelectorAll('.theme').forEach(button => button.addEventListener('click', () => {
+        document.querySelector('.theme.active').classList.remove('active'); button.classList.add('active');
+        theme = themes[button.dataset.theme]; document.documentElement.style.setProperty('--accent',theme.accent); $('glyphColor').value=theme.accent;
+      }));
+      new p5(p => {
+        let pts=[], t=0, side=760, poolSize=700, currentTargetFps=60;
+        const setupSize=()=>Math.max(440,Math.min(760,$('canvas-container').clientWidth||760));
+        p.setup=()=>{ side=setupSize(); const c=p.createCanvas(side,side); c.parent('canvas-container'); canvasElement=c.elt; updateBlur(); p.pixelDensity(1); p.frameRate(60); pts=new Array(poolSize); p.textFont('Arial'); p.textAlign(p.CENTER,p.CENTER); };
+        p.windowResized=()=>{ const n=setupSize(); if(n!==side){side=n;p.resizeCanvas(n,n);} };
+        p.draw=()=>{
+          const [br,bg,bb]=theme.background;
+          // 保留淡出残影；不再逐帧模糊整块画布，避免拖慢动态海报。
+          const maxParticles=+$('maxParticles').value;
+          const targetFps=+$('targetFps').value;
+          if(targetFps!==currentTargetFps){currentTargetFps=targetFps;p.frameRate(currentTargetFps);}
+          if(maxParticles!==poolSize){
+            const active=pts.filter(Boolean).slice(-maxParticles); poolSize=maxParticles; pts=new Array(poolSize);
+            active.forEach((particle,index)=>pts[index]=particle);
+          }
+          p.background(br,bg,bb,+$('fadeAlpha').value);
+          // 用真实时间推进：偶有帧率波动也不会让水流显得变慢、卡顿。
+          const dt=Math.min(1.8,Math.max(.55,p.deltaTime/(1000/60)));
+          const count=Math.max(1,Math.round(+$('spawnRate').value*dt));
+          const fontSize=+$('fontSize').value;
+          const noiseThresh=+$('noiseThresh').value;
+          const gravAccel=+$('gravAccel').value;
+          const slowDesc=+$('slowDesc').value;
+          const shrinkRate=+$('shrinkRate').value;
+          const brandGlyphs=Array.from(($('brandInput').value+' '+words().join('')).replace(/\s/g,''));
+          const selected=$('glyphSet').value;
+          const glyphs=selected==='brand'?brandGlyphs.concat(['+','×','/','*','∿','01']):(GLYPH_SETS[selected]||GLYPH_SETS.ascii);
+          for(let k=0;k<count;k++){
+            // 留出不规则空档，避免每一帧都在顶部排成一条整齐的横线。
+            if(p.random()<.12){t++;continue;}
+            const idx=t%poolSize;
+            const size=p.random(Math.max(8,fontSize-4),fontSize+4);
+            pts[idx]={
+              x:p.random(-24,side+24),
+              y:p.random(-72,18),
+              g:p.random(-.08,.22),
+              s:size,s0:size,ch:p.random(glyphs),
+              // 每条流在不同高度收束，不会形成一条生硬的水平边界。
+              endY:side*p.random(.48,.61),
+              fadeStart:side*p.random(.34,.46)
+            };
+            t++;
+          }
+          const hex=$('glyphColor').value;
+          const r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16);
+          for(let i=0;i<pts.length;i++){
+            const q=pts[i]; if(!q) continue;
+            q.s*=Math.pow(shrinkRate,dt);
+            if(q.s<1.5){pts[i]=null;continue;}
+            const n=p.noise(q.x/side,q.y/9,t/side);
+            if(n<=noiseThresh){q.x+=(n%.1>.05?1:-1)*dt;q.g=0;}
+            if(n>noiseThresh){q.g+=gravAccel*dt;q.y+=q.g*dt;} else q.y+=slowDesc*dt;
+            if(q.y>q.endY){pts[i]=null;continue;}
+            const endFade=p.constrain((q.endY-q.y)/(q.endY-q.fadeStart),0,1);
+            const alpha=Math.min(255,(q.s/q.s0)*320)*endFade;
+            p.fill(r,g,b,alpha); p.textSize(q.s); p.text(q.ch,q.x,q.y);
+          }
+          const [gr,gg,gb]=theme.glow; p.noFill();p.stroke(gr,gg,gb,90);p.strokeWeight(1);p.rect(15,15,side-30,side-30);
+        };
+      },'canvas-container');
+    </script>
+  </body>
+</html>
